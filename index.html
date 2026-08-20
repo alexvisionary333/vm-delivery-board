@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery Board — Visionary Media</title>
+<style>
+:root{
+  color-scheme:light;
+  --surface-0:#f5f5f3; --surface-1:#fcfcfb; --line:#e6e5e1; --line-soft:#efeeeb;
+  --ink-1:#0b0b0b; --ink-2:#52514e; --ink-3:#87857f;
+  --us:#2a78d6; --client:#eb6834; --milestone:#1baf7a;
+  --weekend:#f4f3f0; --today:#e34948; --done:#c9c8c2;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --surface-0:#111110; --surface-1:#1a1a19; --line:#33332f; --line-soft:#26251f;
+  --ink-1:#ffffff; --ink-2:#c3c2b7; --ink-3:#8d8c83;
+  --us:#3987e5; --client:#d95926; --milestone:#199e70;
+  --weekend:#201f1d; --today:#e66767; --done:#4a4944;
+}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){
+  color-scheme:dark;
+  --surface-0:#111110; --surface-1:#1a1a19; --line:#33332f; --line-soft:#26251f;
+  --ink-1:#ffffff; --ink-2:#c3c2b7; --ink-3:#8d8c83;
+  --us:#3987e5; --client:#d95926; --milestone:#199e70;
+  --weekend:#201f1d; --today:#e66767; --done:#4a4944;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--ink-1);
+ font:14px/1.45 ui-sans-serif,-apple-system,"Segoe UI",Inter,system-ui,sans-serif;
+ -webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 64px}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0}
+.sub{color:var(--ink-3);font-size:12.5px;margin-top:3px}
+.controls{display:flex;gap:8px;align-items:center}
+button{font:inherit;font-size:12.5px;color:var(--ink-2);background:var(--surface-1);
+ border:1px solid var(--line);border-radius:7px;padding:6px 11px;cursor:pointer}
+button:hover{color:var(--ink-1);border-color:var(--ink-3)}
+button[aria-pressed="true"]{background:var(--ink-1);color:var(--surface-1);border-color:var(--ink-1)}
+
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:13px;
+ padding:20px 20px 8px;margin-bottom:20px}
+.card h2{font-size:15.5px;font-weight:600;margin:0 0 2px}
+.card .who{color:var(--ink-3);font-size:12.5px}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+
+.stats{display:flex;gap:26px;flex-wrap:wrap}
+.stat{min-width:74px}
+.stat .k{font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+.stat .v{font-size:21px;font-weight:600;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:12px;font-weight:500;color:var(--ink-3);margin-left:3px}
+
+.chart{position:relative;overflow-x:auto;padding-bottom:6px}
+.grid{position:relative}
+.months{display:flex;height:20px;margin-left:var(--lw);position:relative}
+.mo{position:absolute;top:0;font-size:11px;color:var(--ink-3);letter-spacing:.02em;
+ padding-left:5px;border-left:1px solid var(--line);height:100%;line-height:20px;white-space:nowrap}
+.rows{position:relative;border-top:1px solid var(--line)}
+.bg{position:absolute;inset:0;left:var(--lw);pointer-events:none}
+.wk{position:absolute;top:0;bottom:0;background:var(--weekend)}
+.gl{position:absolute;top:0;bottom:0;width:1px;background:var(--line-soft)}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--today);opacity:.85}
+.todaylab{position:absolute;top:-19px;font-size:10px;font-weight:600;color:var(--today);
+ transform:translateX(-50%);white-space:nowrap}
+
+.row{position:relative;height:30px;display:flex;align-items:center}
+.row:hover .lab{color:var(--ink-1)}
+.lab{width:var(--lw);flex:0 0 var(--lw);padding-right:14px;font-size:12.5px;color:var(--ink-2);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:2}
+.track{position:relative;flex:1;height:100%}
+.bar{position:absolute;top:8px;height:14px;border-radius:4px;cursor:default;
+ box-shadow:0 0 0 2px var(--surface-1)}
+.bar.us{background:var(--us)}
+.bar.client{background:var(--client)}
+.bar.done{opacity:.34}
+.bar:hover{filter:brightness(1.08)}
+.dia{position:absolute;top:8px;width:14px;height:14px;background:var(--milestone);
+ border-radius:3px;transform:rotate(45deg);box-shadow:0 0 0 2px var(--surface-1)}
+.dlab{position:absolute;top:9px;font-size:11px;color:var(--ink-3);white-space:nowrap;
+ font-variant-numeric:tabular-nums}
+
+.legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:14px 0 12px;
+ border-top:1px solid var(--line-soft);margin-top:8px;font-size:12px;color:var(--ink-2)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.sw.d{transform:rotate(45deg);border-radius:2px}
+
+.tt{position:fixed;z-index:50;background:var(--ink-1);color:var(--surface-1);
+ border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.5;pointer-events:none;
+ opacity:0;transition:opacity .1s;max-width:280px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tt b{font-weight:600}
+.tt .m{opacity:.68}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+th{color:var(--ink-3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+td.n{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.hide{display:none}
+.note{color:var(--ink-3);font-size:12px;margin:26px 0 0;max-width:64ch;line-height:1.6}
+@media(max-width:720px){:root{}.wrap{padding:18px 12px 48px}}
+</style></head>
+<body data-palette="#2a78d6,#eb6834,#1baf7a">
+<div class="wrap">
+<header class="top">
+  <div><h1>Delivery Board</h1><div class="sub" id="asof"></div></div>
+  <div class="controls">
+    <button id="viewBtn" aria-pressed="false">Table view</button>
+    <button id="themeBtn">Dark</button>
+  </div>
+</header>
+<div id="boards"></div>
+<p class="note">Bars are computed from durations, not typed deadlines. Orange is the client's time —
+if a review runs long, change that phase's actual days in Notion and every bar after it moves.</p>
+</div>
+<div class="tt" id="tt"></div>
+<script>
+const DATA = [{"name": "Website Launch", "client": "Apex Legal Group", "kickoff": "2026-08-03", "phases": [{"o": 10, "name": "Kickoff + discovery", "type": "Internal Work", "est": 2, "actual": 2, "start": "2026-08-03", "end": "2026-08-04", "status": "Done"}, {"o": 20, "name": "Client: brand assets, copy, logins", "type": "Client Input", "est": 3, "actual": 3, "start": "2026-08-05", "end": "2026-08-07", "status": "Done"}, {"o": 30, "name": "Sitemap + wireframes", "type": "Internal Work", "est": 2, "actual": 2, "start": "2026-08-10", "end": "2026-08-11", "status": "Done"}, {"o": 40, "name": "Client review: sitemap sign-off", "type": "Client Review", "est": 2, "actual": 2, "start": "2026-08-12", "end": "2026-08-13", "status": "Done"}, {"o": 50, "name": "Homepage design on staging link", "type": "Internal Work", "est": 3, "actual": 3, "start": "2026-08-14", "end": "2026-08-18", "status": "Done"}, {"o": 60, "name": "Client review: homepage round 1", "type": "Client Review", "est": 2, "actual": null, "start": "2026-08-19", "end": "2026-08-20", "status": "Waiting on client"}, {"o": 70, "name": "Homepage revisions", "type": "Internal Work", "est": 1, "actual": null, "start": "2026-08-21", "end": "2026-08-21", "status": "Not started"}, {"o": 80, "name": "Client review: homepage sign-off", "type": "Client Review", "est": 1, "actual": null, "start": "2026-08-24", "end": "2026-08-24", "status": "Not started"}, {"o": 90, "name": "Interior pages build", "type": "Internal Work", "est": 5, "actual": null, "start": "2026-08-25", "end": "2026-08-31", "status": "Not started"}, {"o": 100, "name": "Client review: full site round 1", "type": "Client Review", "est": 2, "actual": null, "start": "2026-09-01", "end": "2026-09-02", "status": "Not started"}, {"o": 110, "name": "Revisions round 2", "type": "Internal Work", "est": 2, "actual": null, "start": "2026-09-03", "end": "2026-09-04", "status": "Not started"}, {"o": 120, "name": "Client review: final sign-off", "type": "Client Review", "est": 2, "actual": null, "start": "2026-09-07", "end": "2026-09-08", "status": "Not started"}, {"o": 130, "name": "AI visibility technical baseline", "type": "Internal Work", "est": 3, "actual": null, "start": "2026-09-09", "end": "2026-09-11", "status": "Not started"}, {"o": 140, "name": "QA: browsers, devices, forms, speed", "type": "Internal Work", "est": 1, "actual": null, "start": "2026-09-14", "end": "2026-09-14", "status": "Not started"}, {"o": 150, "name": "Launch", "type": "Milestone", "est": 1, "actual": null, "start": "2026-09-15", "end": "2026-09-15", "status": "Not started"}, {"o": 160, "name": "Post-launch watch + handover", "type": "Internal Work", "est": 3, "actual": null, "start": "2026-09-16", "end": "2026-09-18", "status": "Not started"}], "quoted": 35, "live": 35, "wait": 12, "launch": "2026-09-18"}, {"name": "AI Visibility \u2014 Phase 1 (90 days)", "client": "Dharma", "kickoff": "2026-08-17", "phases": [{"o": 10, "name": "Kickoff sprint", "type": "Internal Work", "est": 5, "actual": 5, "start": "2026-08-17", "end": "2026-08-21", "status": "Done"}, {"o": 20, "name": "Client: access, logins, approvals", "type": "Client Input", "est": 3, "actual": null, "start": "2026-08-24", "end": "2026-08-26", "status": "Waiting on client"}, {"o": 30, "name": "Entity foundation build (L2)", "type": "Internal Work", "est": 6, "actual": null, "start": "2026-08-27", "end": "2026-09-03", "status": "Not started"}, {"o": 40, "name": "On-page citation work (L3)", "type": "Internal Work", "est": 5, "actual": null, "start": "2026-09-04", "end": "2026-09-10", "status": "Not started"}, {"o": 50, "name": "Content production \u2014 wave 1", "type": "Internal Work", "est": 7, "actual": null, "start": "2026-09-11", "end": "2026-09-21", "status": "Not started"}, {"o": 60, "name": "Client approval: wave 1 content", "type": "Client Review", "est": 3, "actual": null, "start": "2026-09-22", "end": "2026-09-24", "status": "Not started"}, {"o": 70, "name": "Off-domain outreach \u2014 wave 1 (L4)", "type": "Internal Work", "est": 5, "actual": null, "start": "2026-09-25", "end": "2026-10-01", "status": "Not started"}, {"o": 80, "name": "Month 1 report + readout", "type": "Milestone", "est": 1, "actual": null, "start": "2026-10-02", "end": "2026-10-02", "status": "Not started"}, {"o": 90, "name": "Content production \u2014 wave 2", "type": "Internal Work", "est": 7, "actual": null, "start": "2026-10-05", "end": "2026-10-13", "status": "Not started"}, {"o": 100, "name": "Client approval: wave 2 content", "type": "Client Review", "est": 3, "actual": null, "start": "2026-10-14", "end": "2026-10-16", "status": "Not started"}, {"o": 110, "name": "Off-domain outreach \u2014 wave 2 (L4)", "type": "Internal Work", "est": 5, "actual": null, "start": "2026-10-19", "end": "2026-10-23", "status": "Not started"}, {"o": 120, "name": "Month 2 report + readout", "type": "Milestone", "est": 1, "actual": null, "start": "2026-10-26", "end": "2026-10-26", "status": "Not started"}, {"o": 130, "name": "Content production \u2014 wave 3", "type": "Internal Work", "est": 5, "actual": null, "start": "2026-10-27", "end": "2026-11-02", "status": "Not started"}, {"o": 140, "name": "Off-domain + review velocity wave", "type": "Internal Work", "est": 4, "actual": null, "start": "2026-11-03", "end": "2026-11-06", "status": "Not started"}, {"o": 150, "name": "Day-90 re-audit (all 5 layers)", "type": "Internal Work", "est": 3, "actual": null, "start": "2026-11-09", "end": "2026-11-11", "status": "Not started"}, {"o": 160, "name": "Day-90 readout + Phase 2 gate", "type": "Milestone", "est": 1, "actual": null, "start": "2026-11-12", "end": "2026-11-12", "status": "Not started"}], "quoted": 64, "live": 64, "wait": 9, "launch": "2026-11-12"}];
+const DAY = 86400000, PX = 9.2, LW = 264;
+const d = s => new Date(s + "T00:00:00");
+const fmt = t => t.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const TODAY = d("2026-08-20");
+
+function board(p){
+  const starts = p.phases.map(x=>d(x.start)), ends = p.phases.map(x=>d(x.end));
+  const min = new Date(Math.min(...starts) - 3*DAY);
+  const max = new Date(Math.max(...ends) + 4*DAY);
+  const x = t => ((t - min)/DAY)*PX;
+  const W = x(max);
+
+  let bg = "", cur = new Date(min);
+  while(cur <= max){
+    const dow = cur.getDay();
+    if(dow===6) bg += `<div class="wk" style="left:${x(cur)}px;width:${2*PX}px"></div>`;
+    if(dow===1) bg += `<div class="gl" style="left:${x(cur)}px"></div>`;
+    cur = new Date(+cur + DAY);
+  }
+  let months = "", m = new Date(min.getFullYear(), min.getMonth(), 1);
+  while(m <= max){
+    if(m >= min) months += `<div class="mo" style="left:${x(m)}px">${m.toLocaleDateString("en-US",{month:"long"})}</div>`;
+    m = new Date(m.getFullYear(), m.getMonth()+1, 1);
+  }
+  const tx = x(TODAY);
+  const showToday = TODAY>=min && TODAY<=max;
+
+  const rows = p.phases.map(ph=>{
+    const s = d(ph.start), e = d(ph.end);
+    const left = x(s), w = Math.max(PX*1.1, x(new Date(+e+DAY)) - left);
+    const days = ph.actual ?? ph.est;
+    const isClient = ph.type==="Client Review" || ph.type==="Client Input";
+    const done = ph.status==="Done";
+    const meta = JSON.stringify({n:ph.name,t:ph.type,est:ph.est,act:ph.actual,
+      s:fmt(s),e:fmt(e),st:ph.status}).replace(/'/g,"&#39;");
+    const mark = ph.type==="Milestone"
+      ? `<div class="dia" style="left:${left+2}px" data-m='${meta}'></div>`
+      : `<div class="bar ${isClient?"client":"us"} ${done?"done":""}" style="left:${left}px;width:${w}px" data-m='${meta}'></div>`;
+    const lw = ph.type==="Milestone" ? left+25 : left+w+11;
+    return `<div class="row"><div class="lab" title="${ph.name}">${ph.name}</div>
+      <div class="track">${mark}<span class="dlab" style="left:${lw}px">${days}d</span></div></div>`;
+  }).join("");
+
+  const pct = Math.round(100*p.wait/p.live);
+  return `<section class="card">
+    <div class="cardhead">
+      <div><h2>${p.name}</h2><div class="who">${p.client}</div></div>
+      <div class="stats">
+        <div class="stat"><div class="k">Kickoff</div><div class="v">${fmt(d(p.kickoff))}</div></div>
+        <div class="stat"><div class="k">Projected end</div><div class="v">${fmt(d(p.launch))}</div></div>
+        <div class="stat"><div class="k">Working days</div><div class="v">${p.live}<small>of ${p.quoted} quoted</small></div></div>
+        <div class="stat"><div class="k">Client's time</div><div class="v">${p.wait}d<small>${pct}%</small></div></div>
+      </div>
+    </div>
+    <div class="chart"><div class="grid" style="--lw:${LW}px;width:${LW+W+58}px">
+      <div class="months" style="width:${W}px">${months}${showToday?`<div class="todaylab" style="left:${tx}px;top:2px">TODAY</div>`:""}</div>
+      <div class="rows"><div class="bg" style="width:${W}px">${bg}${showToday?`<div class="today" style="left:${tx}px"></div>`:""}</div>${rows}</div>
+    </div></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--us)"></i>Our work</span>
+      <span><i class="sw" style="background:var(--client)"></i>Client's time</span>
+      <span><i class="sw d" style="background:var(--milestone)"></i>Milestone</span>
+      <span><i class="sw" style="background:var(--us);opacity:.34"></i>Done</span>
+    </div>
+  </section>`;
+}
+
+function table(p){
+  return `<section class="card"><div class="cardhead"><div>
+    <h2>${p.name}</h2><div class="who">${p.client}</div></div></div>
+    <table><thead><tr><th>#</th><th>Phase</th><th>Type</th><th>Est</th><th>Actual</th>
+    <th>Start</th><th>End</th><th>Status</th></tr></thead><tbody>
+    ${p.phases.map(x=>`<tr><td class="n">${x.o}</td><td>${x.name}</td><td>${x.type}</td>
+      <td class="n">${x.est}</td><td class="n">${x.actual ?? "—"}</td>
+      <td class="n">${fmt(d(x.start))}</td><td class="n">${fmt(d(x.end))}</td>
+      <td>${x.status}</td></tr>`).join("")}
+    </tbody></table><div style="height:12px"></div></section>`;
+}
+
+let isTable = false;
+const boards = document.getElementById("boards");
+function render(){ boards.innerHTML = DATA.map(isTable?table:board).join(""); }
+render();
+document.getElementById("asof").textContent =
+  "Durations, not deadlines · as of " + TODAY.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+
+const tt = document.getElementById("tt");
+document.addEventListener("mouseover", e=>{
+  const el = e.target.closest("[data-m]"); if(!el) return;
+  const m = JSON.parse(el.dataset.m);
+  tt.innerHTML = `<b>${m.n}</b><br><span class="m">${m.t} · ${m.st}</span><br>
+    ${m.s} – ${m.e}<br><span class="m">Est ${m.est}d${m.act?` · Actual ${m.act}d`:""}</span>`;
+  tt.style.opacity = 1;
+});
+document.addEventListener("mousemove", e=>{
+  if(tt.style.opacity!=="1") return;
+  const r = tt.getBoundingClientRect();
+  tt.style.left = Math.min(e.clientX+14, innerWidth-r.width-10)+"px";
+  tt.style.top  = Math.max(8, e.clientY-r.height-12)+"px";
+});
+document.addEventListener("mouseout", e=>{ if(e.target.closest("[data-m]")) tt.style.opacity=0; });
+
+const vb = document.getElementById("viewBtn");
+vb.onclick = ()=>{ isTable=!isTable; vb.setAttribute("aria-pressed",isTable);
+  vb.textContent = isTable?"Gantt view":"Table view"; render(); };
+
+const tb = document.getElementById("themeBtn");
+const dark = ()=> (document.documentElement.dataset.theme||"") === "dark" ||
+  (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches);
+function syncTheme(){ tb.textContent = dark() ? "Light" : "Dark"; }
+tb.onclick = ()=>{ document.documentElement.dataset.theme = dark()?"light":"dark"; syncTheme(); render(); };
+syncTheme();
+</script></body></html>
